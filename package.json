@@ -1,0 +1,12 @@
+{
+  "name": "kino-knabberei",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Getränke und Snacks für den Kinoabend mit Telegram-Bestellung",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
