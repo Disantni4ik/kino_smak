@@ -53,20 +53,31 @@ const server = http.createServer(async (req, res) => {
     }
     if (url.pathname === '/api/order' && req.method === 'POST') {
       const { items } = await bodyOf(req);
-      if (!Array.isArray(items) || !items.length || items.length > 80 || items.some(i => typeof i !== 'string' || i.length > 100)) return send(res, 400, { error: 'Bitte w\u00e4hle mindestens einen Artikel aus' });
+      if (!Array.isArray(items) || !items.length || items.length > 80) return send(res, 400, { error: 'Bitte w\u00e4hle mindestens einen Artikel aus' });
+      const quantities = new Map();
+      for (const item of items) {
+        const { name, quantity } = typeof item === 'string' ? { name: item, quantity: 1 } : (item || {});
+        if (typeof name !== 'string' || !name.length || name.length > 100 || !Number.isInteger(quantity) || quantity < 1 || quantity > 99) return send(res, 400, { error: 'Bitte überprüfe die ausgewählten Mengen' });
+        const total = (quantities.get(name) || 0) + quantity;
+        if (total > 99) return send(res, 400, { error: 'Maximal 99 Stück pro Artikel' });
+        quantities.set(name, total);
+      }
       const allowed = new Set(readMenu().flatMap(c => c.items));
-      if (items.some(i => !allowed.has(i))) return send(res, 400, { error: 'Die Speisekarte wurde aktualisiert. Bitte lade die Seite neu.' });
+      if ([...quantities.keys()].some(name => !allowed.has(name))) return send(res, 400, { error: 'Die Speisekarte wurde aktualisiert. Bitte lade die Seite neu.' });
       if (!process.env.TELEGRAM_BOT_TOKEN || !process.env.TELEGRAM_CHAT_ID) return send(res, 503, { error: 'Telegram ist noch nicht eingerichtet. Bitte sag deinem Freund Bescheid.' });
-      const message = `\ud83c\udfac Neue Bestellung:\n\n${items.map(i => `\u2022 ${i}`).join('\n')}`;
+      const message = `\ud83c\udfac Neue Bestellung:\n\n${[...quantities].map(([name, quantity]) => `\u2022 ${name} \u00d7 ${quantity}`).join('\n')}`;
       const response = await fetch(`https://api.telegram.org/bot${process.env.TELEGRAM_BOT_TOKEN}/sendMessage`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ chat_id: process.env.TELEGRAM_CHAT_ID, text: message }) });
       if (!response.ok) return send(res, 502, { error: 'Die Bestellung konnte nicht gesendet werden. Bitte versuche es noch einmal.' });
       return send(res, 200, { ok: true });
     }
     if (url.pathname.startsWith('/api/')) return send(res, 404, { error: 'Nicht gefunden' });
     const file = url.pathname === '/admin' ? 'admin.html' : url.pathname === '/' ? 'index.html' : url.pathname.slice(1);
+    const publicFiles = new Set(['index.html', 'admin.html', 'style.css', 'app.js', 'admin.js']);
+    const isPublicImage = /^images\/[a-zA-Z0-9_/-]+\.(png|jpe?g|webp|gif|svg)$/.test(file);
+    if (!publicFiles.has(file) && !isPublicImage) return send(res, 404, 'Not found', 'text/plain');
     const full = path.resolve(root, file);
     if (!full.startsWith(root + path.sep)) return send(res, 403, 'Forbidden', 'text/plain');
-    const ext = path.extname(full); const types = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.png': 'image/png' };
+    const ext = path.extname(full); const types = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.gif': 'image/gif', '.svg': 'image/svg+xml' };
     if (!fs.existsSync(full) || !fs.statSync(full).isFile()) return send(res, 404, 'Not found', 'text/plain');
     send(res, 200, fs.readFileSync(full), types[ext] || 'application/octet-stream');
   } catch (e) { send(res, 500, { error: 'Ein Serverfehler ist aufgetreten' }); }

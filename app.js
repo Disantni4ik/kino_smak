@@ -3,7 +3,10 @@ const bar = document.querySelector('#orderBar');
 const countEl = document.querySelector('#count');
 const invitation = document.querySelector('#invitation');
 const envelope = document.querySelector('#inviteEnvelope');
-const chosen = new Set();
+const chosen = new Map();
+const controls = new Map();
+const maxQuantity = 99;
+let sending = false;
 let toastTimer;
 
 function toast(message) {
@@ -16,6 +19,7 @@ function toast(message) {
 
 function render(menu) {
   menuEl.replaceChildren();
+  controls.clear();
   if (!menu.length) {
     menuEl.innerHTML = '<div class="empty">Die Speisekarte ist noch leer. Bald gibt es hier leckere Snacks.</div>';
     return;
@@ -30,32 +34,61 @@ function render(menu) {
     const items = document.createElement('div');
     items.className = 'items';
     for (const name of group.items) {
-      const button = document.createElement('button');
-      button.className = 'item';
-      button.type = 'button';
-      button.setAttribute('aria-pressed', 'false');
-      const row = document.createElement('span');
-      row.className = 'item-row';
+      const card = document.createElement('div');
+      card.className = 'item';
       const label = document.createElement('span');
       label.className = 'item-label';
       label.textContent = name;
-      const check = document.createElement('span');
-      check.className = 'item-check';
-      check.textContent = '✓';
-      row.append(label, check);
-      button.append(row);
-      button.addEventListener('click', () => {
-        if (chosen.has(name)) chosen.delete(name); else chosen.add(name);
-        button.classList.toggle('selected', chosen.has(name));
-        button.setAttribute('aria-pressed', chosen.has(name));
-        countEl.textContent = chosen.size;
-        bar.hidden = chosen.size === 0;
-      });
-      items.append(button);
+      const stepper = document.createElement('div');
+      stepper.className = 'quantity-stepper';
+      const minus = document.createElement('button');
+      const value = document.createElement('output');
+      const plus = document.createElement('button');
+      minus.type = plus.type = 'button';
+      minus.className = plus.className = 'quantity-button';
+      minus.textContent = '\u2212';
+      plus.textContent = '+';
+      minus.setAttribute('aria-label', `${name}: Menge verringern`);
+      plus.setAttribute('aria-label', `${name}: Menge erh\u00f6hen`);
+      value.className = 'quantity-value';
+      value.setAttribute('aria-label', `${name}: Menge`);
+      minus.addEventListener('click', () => changeQuantity(name, -1));
+      plus.addEventListener('click', () => changeQuantity(name, 1));
+      stepper.append(minus, value, plus);
+      card.append(label, stepper);
+      if (!controls.has(name)) controls.set(name, []);
+      controls.get(name).push({ card, value, minus, plus });
+      updateControls(name);
+      items.append(card);
     }
     section.append(items);
     menuEl.append(section);
   }
+  updateOrderBar();
+}
+
+function changeQuantity(name, delta) {
+  if (sending) return;
+  const quantity = Math.min(maxQuantity, Math.max(0, (chosen.get(name) || 0) + delta));
+  if (quantity) chosen.set(name, quantity); else chosen.delete(name);
+  updateControls(name);
+  updateOrderBar();
+}
+
+function updateControls(name) {
+  const quantity = chosen.get(name) || 0;
+  for (const { card, value, minus, plus } of controls.get(name) || []) {
+    card.classList.toggle('selected', quantity > 0);
+    value.textContent = quantity;
+    minus.disabled = sending || quantity === 0;
+    plus.disabled = sending || quantity >= maxQuantity;
+  }
+}
+
+function updateOrderBar() {
+  const total = [...chosen.values()].reduce((sum, quantity) => sum + quantity, 0);
+  countEl.textContent = total;
+  bar.hidden = total === 0;
 }
 
 fetch('/api/menu').then(r => r.json()).then(render).catch(() => {
@@ -64,10 +97,14 @@ fetch('/api/menu').then(r => r.json()).then(render).catch(() => {
 
 document.querySelector('#confirm').addEventListener('click', async e => {
   const button = e.currentTarget;
+  if (!chosen.size || sending) return;
+  sending = true;
   button.disabled = true;
+  controls.forEach((_, name) => updateControls(name));
   button.firstChild.textContent = 'Wird gesendet … ';
   try {
-    const r = await fetch('/api/order', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ items: [...chosen] }) });
+    const items = [...chosen].map(([name, quantity]) => ({ name, quantity }));
+    const r = await fetch('/api/order', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ items }) });
     const data = await r.json();
     if (!r.ok) throw new Error(data.error || 'Die Bestellung konnte nicht gesendet werden.');
     chosen.clear();
@@ -76,6 +113,8 @@ document.querySelector('#confirm').addEventListener('click', async e => {
   } catch (err) {
     toast(err.message);
   } finally {
+    sending = false;
+    controls.forEach((_, name) => updateControls(name));
     button.disabled = false;
     button.firstChild.textContent = 'Auswahl bestätigen ';
   }
@@ -98,10 +137,6 @@ if (showInvitation) {
 }
 
 function renderSelectionReset() {
-  document.querySelectorAll('.item.selected').forEach(b => {
-    b.classList.remove('selected');
-    b.setAttribute('aria-pressed', 'false');
-  });
-  countEl.textContent = '0';
-  bar.hidden = true;
+  controls.forEach((_, name) => updateControls(name));
+  updateOrderBar();
 }

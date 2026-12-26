@@ -9,3 +9,16 @@
 .items .item{display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:12px;padding:13px 14px;min-height:60px}.item-photo{display:none}.item-row{flex:1}
 .photo-surprise{position:absolute;z-index:2;right:-8px;top:88px;width:132px;margin:0;opacity:0;transform:translate(-18px,24px) rotate(13deg) scale(.55);transition:opacity .35s ease,transform .7s cubic-bezier(.2,.8,.2,1);pointer-events:none}.photo-surprise img{display:block;width:100%;height:auto;filter:drop-shadow(0 9px 10px #14090b55)}.photo-surprise figcaption{position:absolute;left:50%;bottom:8px;transform:translateX(-50%) rotate(-5deg);padding:4px 6px;border-radius:4px;background:#fffdfa;color:#9d432e;font-size:8px;line-height:1.2;font-weight:700;white-space:nowrap;box-shadow:0 2px 6px #24120c30}.invite-envelope.opened .photo-surprise{z-index:4;opacity:1;transform:translate(0,-145px) rotate(8deg) scale(1);transition-delay:.35s}
 @media(max-width:560px){.items .item{padding:12px 11px;min-height:57px}.photo-surprise{right:-3px;top:80px;width:112px}.invite-envelope.opened .photo-surprise{transform:translate(0,-132px) rotate(8deg) scale(1)}}
+.items .item{cursor:default;gap:16px}
+.items .item:hover{transform:none}
+.item-label{min-width:0;overflow-wrap:anywhere;font-size:15px;font-weight:600}
+.quantity-stepper{display:flex;align-items:center;gap:3px;flex:none;padding:3px;border:1px solid var(--line);border-radius:10px;background:var(--paper)}
+.quantity-button{display:grid;place-items:center;width:32px;height:32px;border:0;border-radius:7px;background:var(--white);color:var(--orange);font:600 20px/1 'DM Sans',sans-serif;cursor:pointer;transition:background .18s,color .18s,opacity .18s}
+.quantity-button:hover:not(:disabled){background:var(--orange);color:white}
+.quantity-button:focus-visible{outline:2px solid var(--orange);outline-offset:2px}
+.quantity-button:active:not(:disabled){transform:scale(.94)}
+.quantity-button:disabled{opacity:.35;cursor:default}
+.quantity-value{min-width:24px;padding:0 2px;text-align:center;color:var(--ink);font-size:14px;font-weight:700;font-variant-numeric:tabular-nums}
+.item.selected .quantity-stepper{border-color:#e1b7a5;background:#fff1e9}
+.order-bar[hidden]{display:none}
+@media(max-width:560px){.items{grid-template-columns:1fr}.items .item{padding:11px 13px;min-height:62px}.item-label{font-size:14px}.quantity-button{width:36px;height:36px}.quantity-value{min-width:26px}}
