@@ -14,11 +14,6 @@ function toast(message) {
   toastTimer = setTimeout(() => el.classList.remove('show'), 3200);
 }
 
-function imagePath(name) {
-  const slug = name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-  return `/images/menu/${slug}.png`;
-}
-
 function render(menu) {
   menuEl.replaceChildren();
   if (!menu.length) {
@@ -39,12 +34,6 @@ function render(menu) {
       button.className = 'item';
       button.type = 'button';
       button.setAttribute('aria-pressed', 'false');
-      const photo = document.createElement('img');
-      photo.className = 'item-photo';
-      photo.src = imagePath(name);
-      photo.alt = '';
-      photo.loading = 'lazy';
-      photo.onerror = () => photo.remove();
       const row = document.createElement('span');
       row.className = 'item-row';
       const label = document.createElement('span');
@@ -54,7 +43,7 @@ function render(menu) {
       check.className = 'item-check';
       check.textContent = '✓';
       row.append(label, check);
-      button.append(photo, row);
+      button.append(row);
       button.addEventListener('click', () => {
         if (chosen.has(name)) chosen.delete(name); else chosen.add(name);
         button.classList.toggle('selected', chosen.has(name));
@@ -93,13 +82,20 @@ document.querySelector('#confirm').addEventListener('click', async e => {
 });
 
 document.querySelector('#openMenu').addEventListener('click', () => {
+  try { localStorage.setItem('kino-invitation-opened', 'yes'); } catch (_) {}
   invitation.classList.add('leaving');
   document.body.classList.remove('invitation-open');
   setTimeout(() => { invitation.hidden = true; }, 520);
 });
 
-document.body.classList.add('invitation-open');
-setTimeout(() => envelope.classList.add('opened'), 1050);
+let showInvitation = true;
+try { showInvitation = localStorage.getItem('kino-invitation-opened') !== 'yes'; } catch (_) {}
+if (showInvitation) {
+  document.body.classList.add('invitation-open');
+  setTimeout(() => envelope.classList.add('opened'), 1050);
+} else {
+  invitation.hidden = true;
+}
 
 function renderSelectionReset() {
   document.querySelectorAll('.item.selected').forEach(b => {
