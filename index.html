@@ -1,14 +1,22 @@
 <!doctype html>
 <html lang="de">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#161416"><title>Kino & Knabberei</title><link rel="stylesheet" href="style.css"></head>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#161416"><title>Kino &amp; Knabberei</title><link rel="stylesheet" href="style.css"></head>
 <body>
   <main class="page">
-    <header class="top"><a class="brand" href="/" aria-label="Startseite"><span class="brand-mark">✦</span> KINO<span class="brand-light">&</span>KNABBEREI</a><span class="top-note">eine kleine Auswahl für einen großen Abend</span></header>
-    <section class="hero"><div class="eyebrow"><span></span> KINOABEND</div><h1>Was darf es<br><em>zum Film sein?</em></h1><p>Such dir deine Favoriten aus — ich kümmere mich darum 🍿</p><div class="hero-star">✳</div></section>
-    <section id="menu" class="menu" aria-live="polite"><div class="loading">Die Speisekarte wird geladen …</div></section>
+    <header class="top"><a class="brand" href="/" aria-label="Startseite"><span class="brand-mark">&#10022;</span> KINO<span class="brand-light">&amp;</span>KNABBEREI</a><span class="top-note">Eine kleine Auswahl f&uuml;r einen gro&szlig;en Abend</span></header>
+    <section class="hero"><div class="eyebrow"><span></span> KINOABEND</div><h1>Was darf es<br><em>zum Film sein?</em></h1><p>Such dir deine Favoriten aus &mdash; ich k&uuml;mmere mich darum &#127850;</p><div class="hero-star">&#10038;</div></section>
+    <section id="menu" class="menu" aria-live="polite"><div class="loading">Die Speisekarte wird geladen &hellip;</div></section>
     <div class="bottom-space"></div>
   </main>
-  <aside class="order-bar" id="orderBar" hidden><div class="order-summary"><span class="count" id="count">0</span><span>ausgewählt</span></div><button id="confirm" class="confirm">Auswahl bestätigen <span>↗</span></button></aside>
+  <aside class="order-bar" id="orderBar" hidden><div class="order-summary"><span class="count" id="count">0</span><span>ausgew&auml;hlt</span></div><button id="confirm" class="confirm">Auswahl best&auml;tigen <span>&#8599;</span></button></aside>
   <div class="toast" id="toast" role="status"></div>
+  <div class="invitation" id="invitation" role="dialog" aria-modal="true" aria-label="Einladung zum Kinoabend">
+    <div class="invite-scene">
+      <div class="invite-envelope" id="inviteEnvelope">
+        <div class="envelope-letter"><p>Such dir schon mal aus, worauf du Lust hast. Ich bestelle alles im Voraus :)</p><button id="openMenu" class="confirm" type="button">Zur Auswahl <span>&#8599;</span></button></div>
+        <div class="envelope-back"></div><div class="envelope-flap"></div><div class="envelope-front"></div><div class="envelope-seal">&#10022;</div>
+      </div>
+    </div>
+  </div>
   <script src="app.js"></script>
 </body></html>
