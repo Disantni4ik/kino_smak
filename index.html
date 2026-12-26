@@ -1,6 +1,25 @@
 <!doctype html>
 <html lang="de">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#161416"><title>Kino &amp; Knabberei</title><link rel="stylesheet" href="style.css"></head>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#161416">
+  <title>Kino &amp; Knabberei</title>
+  <meta name="description" content="Such dir deine Favoriten f&uuml;r deinen Kinoabend aus.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Kino &amp; Knabberei">
+  <meta property="og:description" content="Such dir deine Favoriten f&uuml;r deinen Kinoabend aus.">
+  <meta property="og:image" content="__SHARE_IMAGE_URL__">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Kino &amp; Knabberei - Dein Kinoabend">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Kino &amp; Knabberei">
+  <meta name="twitter:description" content="Such dir deine Favoriten f&uuml;r deinen Kinoabend aus.">
+  <meta name="twitter:image" content="__SHARE_IMAGE_URL__">
+  <link rel="stylesheet" href="style.css">
+</head>
 <body>
   <main class="page">
     <header class="top"><a class="brand" href="/" aria-label="Startseite"><span class="brand-mark">&#10022;</span> KINO<span class="brand-light">&amp;</span>KNABBEREI</a><span class="top-note">Eine kleine Auswahl f&uuml;r einen gro&szlig;en Abend</span></header>
@@ -10,11 +29,11 @@
   </main>
   <aside class="order-bar" id="orderBar" hidden><div class="order-summary"><span class="count" id="count">0</span><span>ausgew&auml;hlt</span></div><button id="confirm" class="confirm">Auswahl best&auml;tigen <span>&#8599;</span></button></aside>
   <div class="toast" id="toast" role="status"></div>
-  <div class="invitation" id="invitation" role="dialog" aria-modal="true" aria-label="Einladung zum Kinoabend">
+  <div class="invitation" id="invitation" role="dialog" aria-modal="true" aria-label="Einladung zum Kinoabend" hidden>
     <div class="invite-scene">
       <div class="invite-envelope" id="inviteEnvelope">
         <div class="envelope-letter"><p>Such dir schon mal aus, worauf du Lust hast. Ich bestelle alles im Voraus :)</p><button id="openMenu" class="confirm" type="button">Zur Auswahl <span>&#8599;</span></button></div>
-        <figure class="photo-surprise"><img src="/images/secret/surprise-card.png" alt="Eine geheime Kino-Fotomail"><figcaption>Offizieller Popcorn-Inspektor</figcaption></figure>
+        <figure class="photo-surprise" id="photoSurprise"><figcaption>Offizieller Popcorn-Inspektor</figcaption></figure>
         <div class="envelope-back"></div><div class="envelope-flap"></div><div class="envelope-front"></div><div class="envelope-seal">&#10022;</div>
       </div>
     </div>

@@ -34,6 +34,21 @@ const bodyOf = req => new Promise((resolve, reject) => {
 });
 const isAdmin = req => (req.headers.cookie || '').split(';').some(x => x.trim().startsWith('cinema_admin=') && sessions.has(x.trim().slice(13)));
 
+function publicOrigin(req) {
+  if (process.env.PUBLIC_URL) {
+    try {
+      const configured = new URL(process.env.PUBLIC_URL);
+      if (configured.protocol === 'https:' || configured.protocol === 'http:') return configured.origin;
+    } catch (_) {}
+  }
+  const host = String(process.env.RAILWAY_PUBLIC_DOMAIN || req.headers.host || 'localhost:3000');
+  if (!/^(?:[a-zA-Z0-9.-]+|\[[a-fA-F0-9:]+\])(?::\d{1,5})?$/.test(host)) return 'https://localhost';
+  const forwarded = String(req.headers['x-forwarded-proto'] || '').split(',')[0].trim();
+  const local = /^(?:localhost|127\.0\.0\.1|\[::1\])(?::\d+)?$/i.test(host);
+  const protocol = forwarded === 'https' || forwarded === 'http' ? forwarded : local ? 'http' : 'https';
+  return `${protocol}://${host}`;
+}
+
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://localhost');
   try {
@@ -79,6 +94,10 @@ const server = http.createServer(async (req, res) => {
     if (!full.startsWith(root + path.sep)) return send(res, 403, 'Forbidden', 'text/plain');
     const ext = path.extname(full); const types = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.gif': 'image/gif', '.svg': 'image/svg+xml' };
     if (!fs.existsSync(full) || !fs.statSync(full).isFile()) return send(res, 404, 'Not found', 'text/plain');
+    if (file === 'index.html') {
+      const html = fs.readFileSync(full, 'utf8').replaceAll('__SHARE_IMAGE_URL__', `${publicOrigin(req)}/images/share-preview.png`);
+      return send(res, 200, html, types['.html']);
+    }
     send(res, 200, fs.readFileSync(full), types[ext] || 'application/octet-stream');
   } catch (e) { send(res, 500, { error: 'Ein Serverfehler ist aufgetreten' }); }
 });

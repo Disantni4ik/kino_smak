@@ -130,6 +130,11 @@ document.querySelector('#openMenu').addEventListener('click', () => {
 let showInvitation = true;
 try { showInvitation = localStorage.getItem('kino-invitation-opened') !== 'yes'; } catch (_) {}
 if (showInvitation) {
+  invitation.hidden = false;
+  const surprisePhoto = new Image();
+  surprisePhoto.alt = 'Eine geheime Kino-Fotomail';
+  surprisePhoto.src = '/images/secret/surprise-card.png';
+  document.querySelector('#photoSurprise').prepend(surprisePhoto);
   document.body.classList.add('invitation-open');
   setTimeout(() => envelope.classList.add('opened'), 1050);
 } else {
