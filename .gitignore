@@ -1,0 +1,6 @@
+.env
+node_modules/
+.env.example
+outputs/
+README.md
+menu.json
